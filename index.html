@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Innovation Plumbing — Quote Tool</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg-secondary: #f5f5f4; --bg-tertiary: #efefed;
+    --text: #1a1a18; --text-secondary: #5f5e5a; --text-tertiary: #888780;
+    --border: rgba(0,0,0,0.12); --border-secondary: rgba(0,0,0,0.22);
+    --radius-md: 8px; --radius-lg: 12px;
+    --blue-bg: #e6f1fb; --blue-text: #0c447c;
+    --green-bg: #eaf3de; --green-text: #27500a;
+    --amber-bg: #faeeda; --amber-text: #633806;
+    --red-bg: #fcebeb; --red-text: #791f1f;
+    --teal: #1D9E75;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a; --bg-secondary: #242422; --bg-tertiary: #2c2c2a;
+      --text: #f0ede8; --text-secondary: #b4b2a9; --text-tertiary: #888780;
+      --border: rgba(255,255,255,0.1); --border-secondary: rgba(255,255,255,0.2);
+      --blue-bg: #0c447c; --blue-text: #b5d4f4;
+      --green-bg: #27500a; --green-text: #c0dd97;
+      --amber-bg: #633806; --amber-text: #fac775;
+      --red-bg: #791f1f; --red-text: #f7c1c1;
+    }
+  }
+  html, body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-tertiary); color: var(--text); min-height: 100vh; font-size: 16px; line-height: 1.5; }
+  .app { max-width: 480px; margin: 0 auto; background: var(--bg); min-height: 100vh; display: flex; flex-direction: column; }
+  .screen { display: none; flex-direction: column; flex: 1; }
+  .screen.active { display: flex; }
+  .header { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 0.5px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 10; }
+  .header h1 { font-size: 17px; font-weight: 500; color: var(--text); flex: 1; }
+  .logo { width: 32px; height: 32px; border-radius: 8px; background: var(--teal); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; }
+  .content { padding: 16px; flex: 1; overflow-y: auto; }
+  .back-btn { background: none; border: none; cursor: pointer; color: var(--text-secondary); font-size: 22px; padding: 0; display: flex; align-items: center; -webkit-tap-highlight-color: transparent; }
+  .badge { font-size: 11px; font-weight: 500; padding: 3px 8px; border-radius: 20px; }
+  .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+  label { font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px; }
+  input[type=text] { width: 100%; padding: 10px 14px; border: 0.5px solid var(--border-secondary); border-radius: var(--radius-md); background: var(--bg); color: var(--text); font-size: 16px; outline: none; -webkit-appearance: none; }
+  input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(29,158,117,0.15); }
+  button { padding: 11px 16px; border-radius: var(--radius-md); border: 0.5px solid var(--border-secondary); background: var(--bg); color: var(--text); font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.1s; }
+  button:active { transform: scale(0.98); }
+  button:hover { background: var(--bg-secondary); }
+  .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); font-weight: 500; }
+  .btn-primary:hover { background: #178a65; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-full { width: 100%; }
+  .status-msg { font-size: 13px; padding: 10px 12px; border-radius: var(--radius-md); margin-bottom: 12px; }
+  .status-info { background: var(--blue-bg); color: var(--blue-text); }
+  .status-error { background: var(--red-bg); color: var(--red-text); }
+  .status-success { background: var(--green-bg); color: var(--green-text); }
+  .job-card { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 14px; }
+  .job-card-desc { font-size: 13px; color: var(--text-secondary); margin-top: 6px; }
+  .search-wrap { position: relative; margin-bottom: 12px; }
+  .search-wrap .ti { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); font-size: 18px; pointer-events: none; }
+  .search-wrap input { padding-left: 38px; }
+  .cat-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
+  .cat-scroll::-webkit-scrollbar { display: none; }
+  .cat-pill { white-space: nowrap; font-size: 13px; padding: 5px 13px; border-radius: 20px; cursor: pointer; border: 0.5px solid var(--border); background: var(--bg-secondary); color: var(--text-secondary); -webkit-tap-highlight-color: transparent; }
+  .cat-pill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .bundle-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 14px; margin-bottom: 10px; }
+  .bundle-name { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .bundle-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.4; }
+  .bundle-footer { display: flex; justify-content: space-between; align-items: center; }
+  .bundle-price { font-size: 16px; font-weight: 500; color: var(--text); }
+  .bundle-price-ex { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+  .add-btn { background: var(--teal); color: #fff; border: none; border-radius: var(--radius-md); padding: 7px 14px; font-size: 13px; font-weight: 500; cursor: pointer; min-width: 60px; }
+  .add-btn.added { background: var(--green-bg); color: var(--green-text); }
+  .quote-item { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 12px 14px; margin-bottom: 8px; }
+  .qi-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .qi-row { display: flex; align-items: center; justify-content: space-between; }
+  .qty-controls { display: flex; align-items: center; gap: 8px; }
+  .qty-btn { width: 30px; height: 30px; border: 0.5px solid var(--border-secondary); border-radius: var(--radius-md); background: var(--bg-secondary); cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; color: var(--text); padding: 0; }
+  .qty-val { font-size: 15px; font-weight: 500; min-width: 22px; text-align: center; color: var(--text); }
+  .qi-price { text-align: right; }
+  .qi-line-total { font-size: 15px; font-weight: 500; color: var(--text); }
+  .qi-unit-price { font-size: 11px; color: var(--text-tertiary); }
+  .remove-btn { background: none; border: none; color: var(--text-tertiary); cursor: pointer; font-size: 20px; padding: 4px; display: flex; align-items: center; }
+  .total-bar { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin: 14px 0; }
+  .total-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 2px; }
+  .total-amount { font-size: 22px; font-weight: 500; color: var(--text); }
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text-secondary); }
+  .empty-state i { font-size: 36px; display: block; margin-bottom: 10px; color: var(--text-tertiary); }
+  .empty-state p { font-size: 14px; }
+  .confirm-wrap { text-align: center; padding: 3rem 1.5rem; }
+  .confirm-icon { font-size: 56px; color: var(--teal); display: block; margin-bottom: 1rem; }
+  .confirm-title { font-size: 20px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
+  .confirm-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 2rem; line-height: 1.5; }
+  @media (min-width: 481px) {
+    .app { box-shadow: 0 0 0 0.5px var(--border); margin-top: 20px; min-height: calc(100vh - 40px); border-radius: 16px; overflow: hidden; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div id="screen-job" class="screen active">
+    <div class="header">
+      <div class="logo"><i class="ti ti-droplet" aria-hidden="true"></i></div>
+      <h1>Innovation Plumbing</h1>
+      <span class="badge badge-blue">Quotes</span>
+    </div>
+    <div class="content">
+      <p style="font-size:14px; color:var(--text-secondary); margin-bottom:20px; line-height:1.6;">Enter the Servicem8 job number to load the job and start building a quote.</p>
+      <label for="job-input">Job number</label>
+      <input type="text" id="job-input" placeholder="e.g. 1042" inputmode="numeric" style="margin-bottom:14px;" />
+      <button class="btn-primary btn-full" id="load-job-btn" onclick="loadJob()">Load job</button>
+      <div id="job-status" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <div id="screen-browse" class="screen">
+    <div class="header">
+      <button class="back-btn" onclick="showScreen('screen-job')" aria-label="Back"><i class="ti ti-arrow-left"></i></button>
+      <h1>Bundles</h1>
+      <button onclick="goToQuote()" style="font-size:13px; padding:6px 12px;">
+        Quote <span id="quote-badge" class="badge badge-amber" style="display:none; margin-left:4px;"></span>
+      </button>
+    </div>
+    <div style="padding:14px 16px 0;">
+      <div id="job-info-bar"></div>
+      <div class="search-wrap">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" id="search-input" placeholder="Search bundles..." oninput="filterBundles()" />
+      </div>
+      <div class="cat-scroll" id="cat-pills"></div>
+    </div>
+    <div style="padding:0 16px 20px; flex:1; overflow-y:auto;" id="bundle-list"></div>
+  </div>
+
+  <div id="screen-quote" class="screen">
+    <div class="header">
+      <button class="back-btn" onclick="showScreen('screen-browse')" aria-label="Back"><i class="ti ti-arrow-left"></i></button>
+      <h1>Quote</h1>
+    </div>
+    <div class="content">
+      <div id="quote-status"></div>
+      <div id="quote-items"></div>
+      <div class="total-bar" id="total-bar" style="display:none;">
+        <div>
+          <div class="total-label">Total inc. GST</div>
+          <div class="total-amount" id="quote-total">$0.00</div>
+        </div>
+        <div style="text-align:right; font-size:13px; color:var(--text-secondary);" id="quote-item-count"></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:8px;" id="quote-actions">
+        <button class="btn-primary btn-full" id="push-btn" onclick="pushToServiceM8()" style="display:none;">
+          <i class="ti ti-send" aria-hidden="true" style="margin-right:6px; vertical-align:-2px;"></i>Push to Servicem8
+        </button>
+        <button class="btn-full" onclick="showScreen('screen-browse')" id="add-more-btn" style="display:none;">Add more bundles</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-confirm" class="screen">
+    <div class="content" style="display:flex; align-items:center; justify-content:center; flex:1;">
+      <div class="confirm-wrap">
+        <i class="ti ti-circle-check confirm-icon" aria-hidden="true"></i>
+        <p class="confirm-title">Quote sent!</p>
+        <p class="confirm-sub" id="confirm-msg"></p>
+        <button class="btn-primary btn-full" onclick="startOver()">Start new quote</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+  const PROXY = '/.netlify/functions/servicem8';
+  let allBundles = [], quoteItems = [], currentJob = null, activeCategory = 'All';
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function setStatus(elId, msg, type) {
+    const el = document.getElementById(elId);
+    el.innerHTML = msg ? `<div class="status-msg status-${type}">${msg}</div>` : '';
+  }
+
+  async function api(body) {
+    const res = await fetch(PROXY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error('Server error ' + res.status);
+    return res.json();
+  }
+
+  async function loadJob() {
+    const raw = document.getElementById('job-input').value.trim().replace('#', '');
+    if (!raw) return;
+    const btn = document.getElementById('load-job-btn');
+    btn.disabled = true;
+    setStatus('job-status', 'Looking up job...', 'info');
+    try {
+      const data = await api({ action: 'getJob', jobNumber: raw });
+      if (!data || data.length === 0) {
+        setStatus('job-status', `Job #${raw} not found. Check the number and try again.`, 'error');
+        btn.disabled = false; return;
+      }
+      currentJob = data[0];
+      setStatus('job-status', 'Loading bundles...', 'info');
+      const bundles = await api({ action: 'getBundles' });
+      allBundles = (bundles || []).filter(b => b.active !== 'N');
+      const desc = currentJob.job_description || 'No description';
+      const addr = [currentJob.job_address, currentJob.job_city].filter(Boolean).join(', ');
+      document.getElementById('job-info-bar').innerHTML = `
+        <div class="job-card">
+          <span class="badge badge-blue">Job #${currentJob.generated_job_id}</span>
+          <div class="job-card-desc">${desc}${addr ? '<br><span style="color:var(--text-tertiary);">' + addr + '</span>' : ''}</div>
+        </div>`;
+      buildCategoryPills();
+      renderBundles(allBundles);
+      quoteItems = [];
+      updateQuoteBadge();
+      setStatus('job-status', '', '');
+      showScreen('screen-browse');
+      btn.disabled = false;
+    } catch(e) {
+      setStatus('job-status', 'Connection error — try again.', 'error');
+      btn.disabled = false;
+    }
+  }
+
+  function buildCategoryPills() {
+    const cats = ['All', ...new Set(allBundles.map(b => b.category || 'Uncategorised'))];
+    activeCategory = 'All';
+    document.getElementById('cat-pills').innerHTML = cats.map(c =>
+      `<div class="cat-pill${c === 'All' ? ' active' : ''}" onclick="selectCategory(this,'${c.replace(/'/g,"\\'")}')">${c}</div>`
+    ).join('');
+  }
+
+  function selectCategory(el, cat) {
+    activeCategory = cat;
+    document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    filterBundles();
+  }
+
+  function filterBundles() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const filtered = allBundles.filter(b => {
+      const matchCat = activeCategory === 'All' || (b.category || 'Uncategorised') === activeCategory;
+      const matchQ = !q || (b.name||'').toLowerCase().includes(q) || (b.description||'').toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
+    renderBundles(filtered);
+  }
+
+  function renderBundles(bundles) {
+    const el = document.getElementById('bundle-list');
+    if (!bundles.length) { el.innerHTML = `<div class="empty-state"><i class="ti ti-search"></i><p>No bundles found</p></div>`; return; }
+    el.innerHTML = bundles.map(b => {
+      const price = parseFloat(b.unit_cost || 0);
+      return `<div class="bundle-card">
+        <div class="bundle-name">${b.name || 'Unnamed bundle'}</div>
+        ${b.description ? `<div class="bundle-desc">${b.description}</div>` : ''}
+        <div class="bundle-footer">
+          <div>
+            <div class="bundle-price">$${price.toFixed(2)}</div>
+            <div class="bundle-price-ex">ex. GST &nbsp;·&nbsp; ${b.category || 'Uncategorised'}</div>
+          </div>
+          <button class="add-btn" id="addbtn-${b.uuid}" onclick="addToQuote('${b.uuid}',this)">+ Add</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function addToQuote(uuid, btn) {
+    const bundle = allBundles.find(b => b.uuid === uuid);
+    if (!bundle) return;
+    const existing = quoteItems.find(i => i.uuid === uuid);
+    existing ? existing.qty++ : quoteItems.push({ ...bundle, qty: 1 });
+    updateQuoteBadge();
+    btn.textContent = 'Added'; btn.classList.add('added');
+    setTimeout(() => { btn.textContent = '+ Add'; btn.classList.remove('added'); }, 1200);
+  }
+
+  function updateQuoteBadge() {
+    const total = quoteItems.reduce((s,i) => s + i.qty, 0);
+    const badge = document.getElementById('quote-badge');
+    badge.textContent = total; badge.style.display = total > 0 ? 'inline' : 'none';
+  }
+
+  function goToQuote() { renderQuote(); showScreen('screen-quote'); }
+
+  function renderQuote() {
+    const el = document.getElementById('quote-items');
+    const totalBar = document.getElementById('total-bar');
+    const pushBtn = document.getElementById('push-btn');
+    const addMoreBtn = document.getElementById('add-more-btn');
+    if (!quoteItems.length) {
+      el.innerHTML = `<div class="empty-state"><i class="ti ti-receipt"></i><p>No items yet.<br>Browse bundles to add them.</p></div>`;
+      totalBar.style.display = 'none'; pushBtn.style.display = 'none'; addMoreBtn.style.display = 'none'; return;
+    }
+    el.innerHTML = quoteItems.map((item, idx) => {
+      const price = parseFloat(item.unit_cost || 0);
+      const lineTotal = price * item.qty;
+      return `<div class="quote-item">
+        <div class="qi-name">${item.name}</div>
+        <div class="qi-row">
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty(${idx},-1)" aria-label="Decrease">−</button>
+            <span class="qty-val">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${idx},1)" aria-label="Increase">+</button>
+          </div>
+          <div class="qi-price">
+            <div class="qi-line-total">$${lineTotal.toFixed(2)}</div>
+            <div class="qi-unit-price">$${price.toFixed(2)} each ex. GST</div>
+          </div>
+          <button class="remove-btn" onclick="removeItem(${idx})" aria-label="Remove"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>`;
+    }).join('');
+    const subtotal = quoteItems.reduce((s,i) => s + parseFloat(i.unit_cost||0)*i.qty, 0);
+    const total = subtotal * 1.1;
+    document.getElementById('quote-total').textContent = '$' + total.toFixed(2);
+    document.getElementById('quote-item-count').textContent = quoteItems.reduce((s,i)=>s+i.qty,0) + ' items · $' + subtotal.toFixed(2) + ' + GST';
+    totalBar.style.display = 'flex'; pushBtn.style.display = 'block'; addMoreBtn.style.display = 'block';
+  }
+
+  function changeQty(idx, delta) { quoteItems[idx].qty = Math.max(1, quoteItems[idx].qty + delta); updateQuoteBadge(); renderQuote(); }
+  function removeItem(idx) { quoteItems.splice(idx, 1); updateQuoteBadge(); renderQuote(); }
+
+  async function pushToServiceM8() {
+    if (!currentJob || !quoteItems.length) return;
+    const btn = document.getElementById('push-btn');
+    btn.disabled = true; btn.textContent = 'Sending...';
+    setStatus('quote-status', 'Pushing to Servicem8...', 'info');
+    try {
+      await api({ action: 'pushQuote', jobUuid: currentJob.uuid, items: quoteItems });
+      const total = quoteItems.reduce((s,i) => s + parseFloat(i.unit_cost||0)*i.qty, 0) * 1.1;
+      document.getElementById('confirm-msg').textContent =
+        `${quoteItems.length} bundle${quoteItems.length !== 1 ? 's' : ''} added to Job #${currentJob.generated_job_id}. Total $${total.toFixed(2)} inc. GST.`;
+      showScreen('screen-confirm');
+    } catch(e) {
+      setStatus('quote-status', 'Push failed — check connection and try again.', 'error');
+      btn.disabled = false; btn.innerHTML = '<i class="ti ti-send" style="margin-right:6px;vertical-align:-2px;"></i>Push to Servicem8';
+    }
+  }
+
+  function startOver() {
+    quoteItems = []; currentJob = null; allBundles = [];
+    document.getElementById('job-input').value = '';
+    document.getElementById('load-job-btn').disabled = false;
+    updateQuoteBadge(); showScreen('screen-job');
+  }
+</script>
+</body>
+</html>
